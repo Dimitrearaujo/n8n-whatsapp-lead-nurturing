@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+data/rate_limits.json
+data/*.lock
+.pytest_cache/
+venv/
+.venv/

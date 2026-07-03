@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Validar JSON do workflow n8n
+        run: |
+          python -c "
+          import json
+          with open('workflows/whatsapp-lead-nurturing.json', encoding='utf-8') as f:
+              data = json.load(f)
+          assert 'nodes' in data and len(data['nodes']) >= 8
+          assert 'connections' in data
+          print('n8n workflow JSON valido:', len(data['nodes']), 'nodes')
+          "
+
+      - name: Syntax check
+        run: |
+          python -m py_compile app/rate_limiter.py
+          python -m py_compile app/webhook.py
+          echo "Syntax check OK"
+
+      - name: Rodar testes (pytest)
+        run: pytest tests/ -v
+
+      - name: Todos os testes passaram
+        run: echo "CI verde — rate limiter + workflow n8n validados"
